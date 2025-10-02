@@ -1,0 +1,67 @@
+import heapq  # library untuk priority queue (heap), dipakai agar selalu ambil node dengan f paling kecil
+
+# Graph dari soal
+graph = {
+    'S': {'A': 2, 'D': 2},  # S terhubung ke A (biaya 2), ke D (biaya 2)
+    'A': {'B': 1},          # A ke B biaya 1
+    'D': {'B': 4, 'E': 4},  # D ke B (4), ke E (4)
+    'B': {'C': 2, 'E': 1},  # B ke C (2), ke E (1)
+    'C': {'G': 2},          # C ke G (2)
+    'E': {'G': 3},          # E ke G (3)
+    'G': {}                 # Goal tidak punya anak
+}
+
+# Nilai heuristic (h) dari soal
+heuristic = {
+    'S': 7,
+    'A': 9,
+    'D': 5,
+    'B': 4,
+    'C': 2,
+    'E': 3,
+    'G': 0
+}
+
+def astar_search(start, goal):
+    # open_list berisi (f, g, node, path)
+    # f = g + h
+    # g = biaya dari start ke node
+    # path = jalur yang dilewati
+    open_list = [(heuristic[start], 0, start, [start])]
+    heapq.heapify(open_list)  # ubah jadi priority queue
+    closed_list = set()       # untuk menyimpan node yang sudah dieksplor
+
+    while open_list:  
+        f, g, current, path = heapq.heappop(open_list)  # ambil node dengan f terkecil
+
+        if current in closed_list:
+            continue  
+
+        closed_list.add(current)  # tandai node sebagai sudah dieksplor
+        print(f"Exploring {current}, g={g}, h={heuristic[current]}, f={f}")
+        print(f"   Path so far: {path}")
+        print(f"   Open list: {[n[2] for n in open_list]}")
+        print(f"   Closed list: {list(closed_list)}\n")
+
+        # Cek apakah sudah sampai goal
+        if current == goal:
+            print("✅ Path found:", path)
+            return path, g
+
+        # Perluas (expand) semua neighbor dari current node
+        for neighbor, cost in graph[current].items():
+            if neighbor not in closed_list:  # hanya jika belum dieksplor
+                g_new = g + cost             # hitung g baru
+                f_new = g_new + heuristic[neighbor]  # hitung f baru
+                # masukkan ke open_list dengan path yang diperbarui
+                heapq.heappush(open_list, (f_new, g_new, neighbor, path + [neighbor]))
+
+    print("❌ No path found")
+    return None, float('inf')
+
+
+if __name__ == "__main__":
+    path, cost = astar_search('S', 'G')
+    print("Optimal Path:", path)
+    print("Total Cost:", cost)
+    input("Press Enter to exit...")  # agar terminal tidak langsung close
